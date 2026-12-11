@@ -198,6 +198,9 @@ static int check_args(global_settings *gs) {
         } else if (NULL == (gs->barcodes = hts_readlines(gs->barcode_file, &gs->nbarcode))) {
             fprintf(stderr, "[E::%s] could not read barcode file '%s'\n", __func__, gs->barcode_file); 
             return -2;
+        } else if (0 == gs->nbarcode && gs->is_genotype) {
+            fprintf(stderr, "[E::%s] --genotype needs at least one barcode in '%s'.\n", __func__, gs->barcode_file);
+            return -1;
         } else {
             qsort(gs->barcodes, gs->nbarcode, sizeof(char*), cmp_barcodes);
         }
@@ -316,7 +319,7 @@ static int check_args(global_settings *gs) {
 static inline int output_headers(jfile_t *fs, char *fm, char *header, size_t len) {
     int ret;
     if (jf_open(fs, fm) <= 0) { return -1; }
-    if (jf_puts(header, fs) != len) { ret = -2; goto fail; }
+    if (jf_write(fs, header, len) != len) { ret = -2; goto fail; }
     if (jf_close(fs) < 0) { ret = -3; goto fail; }
     return 0;
   fail:

@@ -409,7 +409,7 @@ static inline int infer_nthread(global_settings *gs) {
  */
 int csp_fetch(global_settings *gs) {
     /* check options (input) */
-    if (NULL == gs || gs->nin <= 0 || (gs->nbarcode <= 0 && gs->nsid <= 0) || kv_size(gs->pl) <= 0 || \
+    if (NULL == gs || gs->nin <= 0 || (NULL == gs->barcodes && gs->nsid <= 0) || kv_size(gs->pl) <= 0 || \
             NULL == gs->out_dir) {
         fprintf(stderr, "[E::%s] error options for fetch modes.\n", __func__);
         return -1;

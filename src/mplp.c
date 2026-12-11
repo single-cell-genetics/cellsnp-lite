@@ -298,13 +298,13 @@ void csp_mplp_print_(FILE *fp, csp_mplp_t *p, char *prefix) {
 }
 
 int csp_mplp_set_sg(csp_mplp_t *p, char **s, const int n) {
-    if (NULL == p || NULL == s || 0 == n) 
+    if (NULL == p || n < 0 || (n > 0 && NULL == s)) 
         return -1;
     int i, r;
     khiter_t k;
     if (NULL == p->hsg && NULL == (p->hsg = kh_init(sample_group))) 
         return -1;
-    if (NULL == p->hsg_iter && NULL == (p->hsg_iter = (khiter_t*) malloc(sizeof(khiter_t) * n))) 
+    if (n > 0 && NULL == p->hsg_iter && NULL == (p->hsg_iter = (khiter_t*) malloc(sizeof(khiter_t) * n))) 
         return -1;
     for (i = 0; i < n; i++) {
         if (s[i]) { 
