@@ -548,8 +548,8 @@ Cellsnp-lite outputs at least 5 files listed below
 (assuming ``--gzip`` option was used):
 
 ``cellSNP.base.vcf.gz``
-    A VCF file listing genotyped SNPs and aggregated ``AD`` & ``DP`` 
-    infomation (without ``GT``).
+    A VCF file listing genotyped SNPs and aggregated ``AD`` (``REF`` and ``ALT``
+    counts, in that order) & ``DP`` information (without ``GT``).
 
 ``cellSNP.samples.tsv``
     A TSV file listing cell barcodes or sample IDs.
@@ -571,7 +571,8 @@ Cellsnp-lite outputs at least 5 files listed below
 Note, an additional VCF file ``cellSNP.cells.vcf.gz`` would be outputed 
 if ``--genotype`` option was specified. 
 This file contains genotyped SNPs and 
-``AD`` & ``DP`` & genotype (``GT``) information for each cell or sample.
+``AD`` (``REF`` and ``ALT`` counts) & ``DP`` & genotype (``GT``) information
+for each cell or sample.
 
 
 About REF and ALT alleles

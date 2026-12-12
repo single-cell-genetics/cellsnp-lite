@@ -62,12 +62,12 @@
     "##FILTER=<ID=PASS,Description=\"All filters passed\">\n"		\
     "##FILTER=<ID=.,Description=\"Filter info not available\">\n"	\
     "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"total counts for ALT and REF\">\n" 	\
-    "##INFO=<ID=AD,Number=1,Type=Integer,Description=\"total counts for ALT\">\n"		\
+    "##INFO=<ID=AD,Number=R,Type=Integer,Description=\"total counts for REF and ALT, in that order\">\n"		\
     "##INFO=<ID=OTH,Number=1,Type=Integer,Description=\"total counts for other bases from REF and ALT\">\n"	\
     "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"Genotype\">\n"						\
     "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"List of Phred-scaled genotype likelihoods\">\n"	\
     "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"total counts for ALT and REF\">\n"			\
-    "##FORMAT=<ID=AD,Number=1,Type=Integer,Description=\"total counts for ALT\">\n"				\
+    "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"total counts for REF and ALT, in that order\">\n"				\
     "##FORMAT=<ID=OTH,Number=1,Type=Integer,Description=\"total counts for other bases from REF and ALT\">\n"		\
     "##FORMAT=<ID=ALL,Number=5,Type=Integer,Description=\"total counts for all bases in order of A,C,G,T,N\">\n"
 
@@ -85,7 +85,7 @@
     "##FILTER=<ID=PASS,Description=\"All filters passed\">\n"		\
     "##FILTER=<ID=.,Description=\"Filter info not available\">\n"	\
     "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"total counts for ALT and REF\">\n" 	\
-    "##INFO=<ID=AD,Number=1,Type=Integer,Description=\"total counts for ALT\">\n"		\
+    "##INFO=<ID=AD,Number=R,Type=Integer,Description=\"total counts for REF and ALT, in that order\">\n"		\
     "##INFO=<ID=OTH,Number=1,Type=Integer,Description=\"total counts for other bases from REF and ALT\">\n"
 
 #define CSP_VCF_BASE_CONTIG "##contig=<ID=1>\n##contig=<ID=2>\n##contig=<ID=3>\n##contig=<ID=4>\n##contig=<ID=5>\n"        \
