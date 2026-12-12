@@ -363,6 +363,15 @@ Optional arguments
     This parameter can be used for SNP filtering. 
     See issue #77, #90, #93 for detailed discussions.
 
+``--pairONCE``
+    If use, count reads that share a name once per cell (or sample) at a
+    SNP. It needs ``--UMItag None``.
+
+    Without UMIs every read counts, so when the two mates of a pair overlap
+    a SNP, the pair is counted twice. With this option, the first mate read
+    at the SNP counts and its partner is skipped. Reads from different input
+    files never share a count.
+
 ``-p, --nproc INT``
     Number of threads to use.
     Default is ``1``.

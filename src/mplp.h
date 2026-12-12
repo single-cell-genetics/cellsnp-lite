@@ -31,6 +31,7 @@ typedef struct {
     uint8_t is_refskip:1, is_del:1; // Note is_del is set to 1 when @p qpos is in ref-skip region.
     char *umi, *cb;
     uint32_t laln;      // Length of the read part that aligned to reference.
+    int fid;            // Index of the input file the read came from.
 } csp_pileup_t;
 
 //@note Memory for bam1_t is allocated in this function.
