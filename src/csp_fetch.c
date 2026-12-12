@@ -145,6 +145,7 @@ static int fetch_snp(snp_t *snp, csp_bam_fs **fs, htsFile **fp, int nfs, csp_pil
                 npush1 = 0; break;
             }
             if (0 == (st = fetch_read(snp->pos, pileup, gs))) { // no need to reset pileup as the values in it will be immediately overwritten.
+                pileup->fid = i;
                 if (use_barcodes(gs)) {
                     r = csp_mplp_push(pileup, mplp, -1, gs);
                 } else if (use_sid(gs)) {

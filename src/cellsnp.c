@@ -60,6 +60,7 @@ static void gll_set_default(global_settings *gs) {
         gs->mthread = CSP_NTHREAD; gs->tp_errno = 0; gs->tp_ntry = 0;
         gs->min_count = CSP_MIN_COUNT; gs->min_maf = CSP_MIN_MAF; 
         gs->doublet_gl = 0;
+        gs->pair_once = 0;
 
         // Read Filtering
         gs->min_len = CSP_MIN_LEN; gs->min_mapq = CSP_MIN_MAPQ;
@@ -112,6 +113,9 @@ static void print_usage(FILE *fp) {
     fprintf(fp, "                       otherwise use None. None mode means no UMI but read counts [%s]\n", CSP_UMI_TAG);
     fprintf(fp, "  --minCOUNT INT       Minimum aggragated UMI or read count [%d]\n", CSP_MIN_COUNT);
     fprintf(fp, "  --minMAF FLOAT       Minimum minor allele frequency [%.2f]\n", CSP_MIN_MAF);
+    fprintf(fp, "  --pairONCE           With --UMItag None, count the reads that share a name once per cell or\n");
+    fprintf(fp, "                       sample at each SNP, so a read pair whose mates overlap a SNP counts once.\n");
+    fprintf(fp, "                       A read with N at the SNP is skipped so that its mate's base call counts.\n");
     fprintf(fp, "\n");
     fprintf(fp, "Read filtering:\n");
     fprintf(fp, "  --inclFLAG STR|INT   Required flags: skip reads with all mask bits unset [%s]\n", tmp_require);
@@ -258,6 +262,11 @@ static int check_args(global_settings *gs) {
         } else if (0 == strcmp(gs->umi_tag, "None") || 0 == strcmp(gs->umi_tag, "none")) {
             free(gs->umi_tag); gs->umi_tag = NULL;
         }
+    }
+
+    if (gs->pair_once && use_umi(gs)) {
+        fprintf(stderr, "[E::%s] --pairONCE requires --UMItag None, because each UMI is already counted once.\n", __func__);
+        return -1;
     }
 
     if (gs->rflag_filter < 0) 
@@ -413,6 +422,9 @@ int main(int argc, char **argv) {
         //{"maxPILEUP", required_argument, NULL, 18},
         //{"maxPileup", required_argument, NULL, 18},
         //{"maxpileup", required_argument, NULL, 18},
+        {"pairONCE", no_argument, NULL, 20},
+        {"pairOnce", no_argument, NULL, 20},
+        {"paironce", no_argument, NULL, 20},
         {NULL, 0, NULL, 0}
     };
     if (1 == argc) { print_usage(stderr); goto clean; }
@@ -488,6 +500,7 @@ int main(int argc, char **argv) {
             case 16: gs.no_orphan = 0; break;
             case 17: gs.max_depth = atoi(optarg); break;
             case 18: gs.max_pileup = atoi(optarg); break;
+            case 20: gs.pair_once = 1; break;
             default: fprintf(stderr, "Invalid option: '%c'\n", c); goto clean;	
         }
     }

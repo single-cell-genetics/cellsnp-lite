@@ -166,6 +166,7 @@ static int pileup_snp(hts_pos_t pos, int *mp_n, const bam_pileup1_t **mp_plp, in
                 break;
             }
             if (0 == (st = pileup_read(pos, bp, pileup, gs))) { // no need to reset pileup as the values in it will be immediately overwritten.
+                pileup->fid = i;
                 if (use_barcodes(gs)) {
                     r = csp_mplp_push(pileup, mplp, -1, gs);
                 } else if (use_sid(gs)) {

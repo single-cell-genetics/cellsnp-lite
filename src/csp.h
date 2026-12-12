@@ -151,11 +151,13 @@ struct _gll_settings {
     int max_depth;      // max depth for one site of one file, 0 means highest possible value.
     int max_pileup;     // max pileup for one site of one file, 0 means highest possible value.
     int no_orphan;     // 0 or 1. 1: donot use orphan reads; 0: use orphan reads.
+    int pair_once;     // 0 or 1. 1: without UMIs, count reads sharing a name once per sample group and position.
 };
 
 #define use_barcodes(gs) ((gs)->cell_tag)
 #define use_sid(gs) ((gs)->sample_ids)
 #define use_umi(gs) ((gs)->umi_tag)
+#define group_reads(gs) (use_umi(gs) || (gs)->pair_once)
 #define use_target(gs) ((gs)->is_target)
 
 void gll_setting_free(global_settings *gs); 
@@ -183,7 +185,8 @@ char* csp_mplp_get_ref(csp_mplp_t *mplp, hts_pos_t *len, global_settings *gs);
             -2, khash_put error.
           Positive numbers for warning:
             1, cell-barcode is not in input barcode-list;
-            2, umi has already been pushed before;
+            2, umi, or with pair_once the read name, has already been pushed before;
+            3, with pair_once, the read has no base call (N) at the position;
 @discuss  In current version, only the result (base and qual) of the first read in one UMI group will be used for mplp statistics.
           TODO: store results of all reads in one UMI group (maybe could do consistency correction in each UMI group) and then 
           do mplp statistics.
