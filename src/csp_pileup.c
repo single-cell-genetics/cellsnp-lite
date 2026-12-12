@@ -432,8 +432,8 @@ static int csp_pileup_core(void *args) {
 
             /* output mplp to mtx and vcf. */
             csp_mplp_to_mtx(mplp, d->out_mtx_ad, d->out_mtx_dp, d->out_mtx_oth, d->ns);
-            ksprintf(s, "%s\t%d\t.\t%c\t%c\t.\tPASS\tAD=%ld;DP=%ld;OTH=%ld", a[n], pos + 1, \
-                    seq_nt16_int2char(mplp->ref_idx), seq_nt16_int2char(mplp->alt_idx), mplp->ad, mplp->dp, mplp->oth);
+            ksprintf(s, "%s\t%d\t.\t%c\t%c\t.\tPASS\tAD=%ld,%ld;DP=%ld;OTH=%ld", a[n], pos + 1, \
+                    seq_nt16_int2char(mplp->ref_idx), seq_nt16_int2char(mplp->alt_idx), mplp->dp - mplp->ad, mplp->ad, mplp->dp, mplp->oth);
             jf_puts(ks_str(s), d->out_vcf_base); jf_putc('\n', d->out_vcf_base);
             if (gs->is_genotype) {
                 jf_puts(ks_str(s), d->out_vcf_cells);

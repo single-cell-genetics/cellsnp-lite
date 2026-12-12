@@ -199,7 +199,7 @@ int csp_plp_str_vcf(csp_plp_t *p, kstring_t *s) {
     char *gt[] = {"0/0", "1/0", "1/1"};
     m = get_idx_of_max(cu_d, p->gl, 3);
     kputs(gt[m], s);
-    ksprintf(s, ":%ld:%ld:%ld:", p->ad, p->dp, p->oth);
+    ksprintf(s, ":%ld,%ld:%ld:%ld:", p->dp - p->ad, p->ad, p->dp, p->oth);
     for (i = 0; i < p->ngl; i++) 
         gl[i] = p->gl[i] * tmp;
     if (join_arr_to_str(cu_d, gl, p->ngl, ',', "%.0f", s) < p->ngl) 
@@ -221,7 +221,7 @@ int csp_plp_to_vcf(csp_plp_t *p, jfile_t *s) {
     char *gt[] = {"0/0", "1/0", "1/1"};
     m = get_idx_of_max(cu_d, p->gl, 3);
     jf_puts(gt[m], s);
-    jf_printf(s, ":%ld:%ld:%ld:", p->ad, p->dp, p->oth);
+    jf_printf(s, ":%ld,%ld:%ld:%ld:", p->dp - p->ad, p->ad, p->dp, p->oth);
     for (i = 0; i < p->ngl; i++)
         gl[i] = p->gl[i] * tmp;
     if (join_arr_to_str(cu_d, gl, p->ngl, ',', "%.0f", s->buf) < p->ngl)
