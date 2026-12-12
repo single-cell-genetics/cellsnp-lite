@@ -113,8 +113,9 @@ static void print_usage(FILE *fp) {
     fprintf(fp, "                       otherwise use None. None mode means no UMI but read counts [%s]\n", CSP_UMI_TAG);
     fprintf(fp, "  --minCOUNT INT       Minimum aggragated UMI or read count [%d]\n", CSP_MIN_COUNT);
     fprintf(fp, "  --minMAF FLOAT       Minimum minor allele frequency [%.2f]\n", CSP_MIN_MAF);
-    fprintf(fp, "  --pairONCE           If use with UMItag None, count reads that share a name once per cell\n");
-    fprintf(fp, "                       or sample at a SNP, so overlapping mates count as one read pair.\n");
+    fprintf(fp, "  --pairONCE           With --UMItag None, count the reads that share a name once per cell or\n");
+    fprintf(fp, "                       sample at each SNP, so a read pair whose mates overlap a SNP counts once.\n");
+    fprintf(fp, "                       A read with N at the SNP is skipped so that its mate's base call counts.\n");
     fprintf(fp, "\n");
     fprintf(fp, "Read filtering:\n");
     fprintf(fp, "  --inclFLAG STR|INT   Required flags: skip reads with all mask bits unset [%s]\n", tmp_require);
@@ -264,7 +265,7 @@ static int check_args(global_settings *gs) {
     }
 
     if (gs->pair_once && use_umi(gs)) {
-        fprintf(stderr, "[E::%s] --pairONCE needs --UMItag None, as each UMI is already counted once.\n", __func__);
+        fprintf(stderr, "[E::%s] --pairONCE requires --UMItag None, because each UMI is already counted once.\n", __func__);
         return -1;
     }
 

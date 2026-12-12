@@ -364,13 +364,15 @@ Optional arguments
     See issue #77, #90, #93 for detailed discussions.
 
 ``--pairONCE``
-    If use, count reads that share a name once per cell (or sample) at a
-    SNP. It needs ``--UMItag None``.
+    Count the reads that share a name once per cell (or sample) at each SNP.
+    Requires ``--UMItag None``.
 
-    Without UMIs every read counts, so when the two mates of a pair overlap
-    a SNP, the pair is counted twice. With this option, the first mate read
-    at the SNP counts and its partner is skipped. Reads from different input
-    files never share a count.
+    Without UMIs every read is counted, so a read pair whose mates both
+    overlap a SNP is counted twice. With this option, the first mate read at
+    the SNP is counted and its partner is skipped. A read with no base call
+    (``N``) at the SNP is skipped so that its mate's call is counted instead,
+    and a pair with ``N`` in both mates is not counted at all, not even in
+    ``OTH``. Reads from different input files are never counted together.
 
 ``-p, --nproc INT``
     Number of threads to use.

@@ -195,7 +195,10 @@ int csp_mplp_push(csp_pileup_t *pileup, csp_mplp_t *mplp, int sid, global_settin
         plp = kh_val(mplp->hsg, mplp->hsg_iter[sid]);
     } else { return -1; }  // should not come here!
     if (group_reads(gs)) {
-        /* Without UMIs, the mates of a pair share a read name, so the name and the input file stand in for the UMI. */
+        /* Without UMIs, the mates of a pair share a read name, so the name and the input file stand in for the UMI.
+           A read with no base call at the position is skipped, so a mate with a call is the one counted. */
+        if (! use_umi(gs) && seq_nt16_idx2int(pileup->base) == 4)
+            return 3;
         char name[16 + 256];
         const char *key = pileup->umi;
         if (! use_umi(gs)) {

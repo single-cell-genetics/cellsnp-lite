@@ -186,6 +186,7 @@ char* csp_mplp_get_ref(csp_mplp_t *mplp, hts_pos_t *len, global_settings *gs);
           Positive numbers for warning:
             1, cell-barcode is not in input barcode-list;
             2, umi, or with pair_once the read name, has already been pushed before;
+            3, with pair_once, the read has no base call (N) at the position;
 @discuss  In current version, only the result (base and qual) of the first read in one UMI group will be used for mplp statistics.
           TODO: store results of all reads in one UMI group (maybe could do consistency correction in each UMI group) and then 
           do mplp statistics.
