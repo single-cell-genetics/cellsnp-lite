@@ -331,6 +331,49 @@ static inline char* format_fn(char *fn, int is_zip, kstring_t *s) {
     } else { return fn; }
 }
 
+// Format one ##contig line per sequence of the first input file, under the name the SNPs or chroms use for it.
+static int format_vcf_contigs(global_settings *gs, kstring_t *s) {
+    htsFile *fp = NULL;
+    sam_hdr_t *hdr = NULL;
+    const char **names = NULL, *name, *last = NULL;
+    kstring_t ks = KS_INITIALIZE;
+    size_t j, n;
+    int i, tid, nref, ret = -1;
+
+    if (NULL == (fp = hts_open(gs->in_fns[0], "rb"))) {
+        fprintf(stderr, "[E::%s] failed to open %s.\n", __func__, gs->in_fns[0]);
+        goto clean;
+    }
+    if (NULL == (hdr = sam_hdr_read(fp))) {
+        fprintf(stderr, "[E::%s] failed to read header for %s.\n", __func__, gs->in_fns[0]);
+        goto clean;
+    }
+    nref = sam_hdr_nref(hdr);
+    if (nref > 0 && NULL == (names = (const char**) calloc(nref, sizeof(char*)))) {
+        fprintf(stderr, "[E::%s] failed to allocate space for contig names.\n", __func__);
+        goto clean;
+    }
+    n = gs->snp_list_file ? kv_size(gs->pl) : (size_t) gs->nchrom;
+    for (j = 0; j < n; j++) {
+        name = gs->snp_list_file ? kv_A(gs->pl, j)->chr : gs->chroms[j];
+        if (last && 0 == strcmp(name, last)) { continue; }
+        last = name;
+        if ((tid = csp_sam_hdr_name2id(hdr, name, &ks)) >= 0 && NULL == names[tid]) { names[tid] = name; }
+        ks_clear(&ks);
+    }
+    for (i = 0; i < nref; i++) {
+        ksprintf(s, "##contig=<ID=%s,length=%"PRIhts_pos">\n", names[i] ? names[i] : sam_hdr_tid2name(hdr, i), \
+            sam_hdr_tid2len(hdr, i));
+    }
+    ret = 0;
+  clean:
+    free(names);
+    ks_free(&ks);
+    if (hdr) { sam_hdr_destroy(hdr); }
+    if (fp) { hts_close(fp); }
+    return ret;
+}
+
 static inline void regidx_payload_free(void *payload) {
     biallele_t **data = (biallele_t**) payload;
     biallele_destroy(*data);
@@ -351,6 +394,7 @@ int main(int argc, char **argv) {
     global_settings gs;
     gll_set_default(&gs);
     kstring_t ks = KS_INITIALIZE, *s = &ks;
+    kstring_t contigs = KS_INITIALIZE;
     int i, c, k, ret, print_info = 0, print_skip_snp = 0;
 
     struct option lopts[] = {
@@ -508,6 +552,15 @@ int main(int argc, char **argv) {
     fprintf(stderr, "[I::%s] global settings after checking:\n", __func__);
     gll_setting_print(stderr, &gs, "\t");
 
+    /* load SNPs before the VCF headers, whose contig lines use the SNPs' chromosome names. */
+    if (gs.snp_list_file) {
+        fprintf(stderr, "[I::%s] loading the VCF file for given SNPs ...\n", __func__);
+        if (get_snplist(gs.snp_list_file, &gs.pl, &ret, print_skip_snp) <= 0 || ret < 0) {
+            fprintf(stderr, "[E::%s] get SNP list from '%s' failed.\n", __func__, gs.snp_list_file);
+            goto clean;
+        }
+    }
+
     /* prepare output files. */
     if (NULL == (gs.out_mtx_ad = jf_init()) || NULL == (gs.out_mtx_dp = jf_init()) || \
         NULL == (gs.out_mtx_oth = jf_init()) || NULL == (gs.out_samples = jf_init()) || \
@@ -566,8 +619,12 @@ int main(int argc, char **argv) {
         fprintf(stderr, "[E::%s] fail to write samples to '%s'\n", __func__, gs.out_samples->fn);
         goto clean;
     } ks_clear(s);
+    if (format_vcf_contigs(&gs, &contigs) < 0) {
+        fprintf(stderr, "[E::%s] fail to get contigs from '%s'\n", __func__, gs.in_fns[0]);
+        goto clean;
+    }
     kputs(CSP_VCF_BASE_HEADER, s);             // output header to vcf base.
-    kputs(CSP_VCF_BASE_CONTIG, s);
+    kputs(ks_c_str(&contigs), s);
     kputs("#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n", s);
     if (output_headers(gs.out_vcf_base, "wb", ks_str(s), ks_len(s)) < 0) {
         fprintf(stderr, "[E::%s] fail to write header to '%s'\n", __func__, gs.out_vcf_base->fn);
@@ -575,7 +632,7 @@ int main(int argc, char **argv) {
     } ks_clear(s);
     if (gs.is_genotype) {
         kputs(CSP_VCF_CELLS_HEADER, s);           // output header to vcf cells.
-        kputs(CSP_VCF_CELLS_CONTIG, s);
+        kputs(ks_c_str(&contigs), s);
         kputs("#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT", s);
         if (use_barcodes(&gs) && gs.barcodes) {
             for (k = 0; k < gs.nbarcode; k++) {
@@ -612,7 +669,6 @@ int main(int argc, char **argv) {
         Mode 2b: pileup whole chromosome(s) for one or multiple BAM/SAM files with sample IDs.
     */
     if (gs.snp_list_file) {
-        fprintf(stderr, "[I::%s] loading the VCF file for given SNPs ...\n", __func__);
         if (gs.is_target) {
             char **tmp; 
             int ntmp;
@@ -623,13 +679,8 @@ int main(int argc, char **argv) {
                 fprintf(stderr, "[E::%s] out of space for biallele_t**!\n", __func__);
                 goto clean;
             }
-            if (get_snplist(gs.snp_list_file, &gs.pl, &ret, print_skip_snp) <= 0 || ret < 0) {
-                fprintf(stderr, "[E::%s] get SNP list from '%s' failed.\n", __func__, gs.snp_list_file);
-                goto clean;
-            } else { 
-                n = kv_size(gs.pl);
-                fprintf(stderr, "[I::%s] pileuping %ld candidate variants ...\n", __func__, n); 
-            }
+            n = kv_size(gs.pl);
+            fprintf(stderr, "[I::%s] pileuping %ld candidate variants ...\n", __func__, n);
             if (NULL == (gs.targets = regidx_init(NULL, NULL, regidx_payload_free, sizeof(biallele_t*), NULL))) {
                 fprintf(stderr, "[E::%s] failed to init regidx for '%s'.\n", __func__, gs.snp_list_file);
                 goto clean;
@@ -675,12 +726,7 @@ int main(int argc, char **argv) {
                 }
             }
         } else {
-            if (get_snplist(gs.snp_list_file, &gs.pl, &ret, print_skip_snp) <= 0 || ret < 0) {
-                fprintf(stderr, "[E::%s] get SNP list from '%s' failed.\n", __func__, gs.snp_list_file);
-                goto clean;
-            } else {
-                fprintf(stderr, "[I::%s] fetching %ld candidate variants ...\n", __func__, kv_size(gs.pl));
-            }
+            fprintf(stderr, "[I::%s] fetching %ld candidate variants ...\n", __func__, kv_size(gs.pl));
             if (gs.barcodes) { 
                 fprintf(stderr, "[I::%s] mode 1a: fetch given SNPs in %d single cells.\n", __func__, gs.nbarcode); 
                 if (run_mode1a(&gs) < 0) {
@@ -720,6 +766,7 @@ int main(int argc, char **argv) {
   clean:
     /* clean */
     if (s) { ks_free(s); }
+    ks_free(&contigs);
     gll_setting_free(&gs);
     if (print_info) {
         if (is_ok)
